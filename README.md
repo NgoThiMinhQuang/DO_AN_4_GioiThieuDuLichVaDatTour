@@ -1,5 +1,7 @@
 # HỆ THỐNG GIỚI THIỆU DU LỊCH VÀ ĐẶT TOUR
 
+> Rà soát ngày 04/12/2026: nền tảng nghiệp vụ được giữ lại. Xem [kết quả rà soát và quy tắc đề xuất cho bản xây dựng lại](docs/RA_SOAT_NGHIEP_VU.md) trước khi triển khai. Các mức tuổi, đặt cọc và hoàn tiền minh họa bên dưới chưa phải chính sách doanh nghiệp đã được xác nhận; mã nguồn hiện tại cũng chưa đáp ứng toàn bộ tài liệu.
+
 ## 1. Tổng quan hệ thống
 
 Hệ thống giới thiệu du lịch và đặt tour là một nền tảng hỗ trợ người dùng tìm hiểu thông tin về các điểm đến, địa danh, văn hóa, ẩm thực, kinh nghiệm du lịch; đồng thời cho phép người dùng tìm kiếm, lựa chọn và đặt các tour phù hợp.
@@ -1725,6 +1727,21 @@ Có thể thống kê:
 * **BR48:** Thanh toán thất bại không được làm tăng số tiền đã thanh toán.
 * **BR49:** Chỉ giao dịch thanh toán hợp lệ mới được tính vào tổng tiền đã thanh toán.
 * **BR50:** Chỉ các booking hợp lệ mới được tính vào số chỗ đã xác nhận.
+* **BR51:** Số lượng hành khách phải là số nguyên hữu hạn, không âm; danh sách hành khách phải khớp tổng số lượng và từng nhóm tuổi theo ngày khởi hành.
+* **BR52:** Mỗi booking phải lưu giá từng loại hành khách, chi tiết phụ phí, mức giảm và phiên bản chính sách áp dụng tại thời điểm đặt.
+* **BR53:** Backend phải tự xác định phụ phí từ lựa chọn dịch vụ và cấu hình hợp lệ; không nhận số tiền phụ phí do khách tự quyết định.
+* **BR54:** Tạo yêu cầu thanh toán không đồng nghĩa đã thu tiền; chỉ đối soát được phân quyền hoặc kết quả nhà cung cấp được backend xác minh mới ghi nhận thành công.
+* **BR55:** Khách hàng chỉ được đọc giao dịch thanh toán, hoàn tiền và dữ liệu cá nhân thuộc booking của mình.
+* **BR56:** Yêu cầu gửi lại phải có cơ chế chống xử lý lặp; mã giao dịch ngẫu nhiên mới không thay thế khóa chống lặp của một yêu cầu.
+* **BR57:** Tiền thực nhận sau khi booking hết hạn hoặc bị hủy phải được ghi nhận để đối soát; không tự xác nhận lại booking hoặc chiếm chỗ đã cấp cho khách khác.
+* **BR58:** Gửi yêu cầu hủy chưa làm booking đã thanh toán chuyển thành đã hủy; phải có hồ sơ yêu cầu, báo giá phí hủy, xác nhận và kết quả duyệt.
+* **BR59:** Tổng tiền hoàn thành công và tiền đã giữ cho các khoản hoàn đang xử lý không được vượt số tiền được duyệt hoàn hoặc số thực thu chưa hoàn.
+* **BR60:** Khi xác nhận, hết hạn hoặc hủy booking, chỉ chuyển/trả đúng số chỗ thuộc booking đó và thực hiện đúng một lần trong transaction.
+* **BR61:** Không giảm sức chứa lịch khởi hành xuống dưới tổng số chỗ đã xác nhận và số chỗ đang giữ hợp lệ.
+* **BR62:** Hạn mức voucher phải được kiểm tra đồng thời theo tổng lượt và từng khách hàng; xem trước mã giảm giá không tiêu thụ lượt.
+* **BR63:** API chi tiết công khai phải kiểm tra trạng thái xuất bản/hiển thị, tương tự API danh sách; không làm lộ nội dung nháp hoặc ẩn qua ID.
+* **BR64:** Khóa tài khoản hoặc thay đổi quyền phải có hiệu lực với các yêu cầu tiếp theo, kể cả khi token đã cấp chưa hết hạn.
+* **BR65:** Báo cáo phải nêu rõ kỳ và cách ghi nhận tiền thu/hoàn; tổng hợp dữ liệu tránh nhân bản hành khách hoặc sức chứa khi booking có nhiều giao dịch.
 
 ---
 
@@ -1982,6 +1999,9 @@ contact_address
 adult_count
 child_count
 infant_count
+adult_price
+child_price
+infant_price
 subtotal
 surcharge
 discount_amount
@@ -3064,3 +3084,27 @@ Khi thiết kế hệ thống cần đặc biệt tuân thủ các nguyên tắc
 13. Các nghiệp vụ quan trọng phải sử dụng transaction.
 14. Callback thanh toán phải được xác minh.
 15. Phần giới thiệu du lịch phải thực sự tồn tại trong hệ thống nếu tên đề tài là **“Hệ thống giới thiệu du lịch và đặt tour”**.
+
+---
+
+# PHẦN XXVI. BỔ SUNG CHO BẢN XÂY DỰNG LẠI
+
+# 86. Chính sách và điều kiện triển khai
+
+Nội dung rà soát đầy đủ, sơ đồ chuyển trạng thái dạng bảng, danh sách màn hình và 15 kịch bản nghiệm thu được lưu tại [docs/RA_SOAT_NGHIEP_VU.md](docs/RA_SOAT_NGHIEP_VU.md). BR51–BR65 là các ràng buộc bổ sung; các lựa chọn sản phẩm bên dưới là đề xuất để thống nhất khi triển khai, chưa phải chính sách doanh nghiệp đã được xác nhận.
+
+| Nội dung | Đề xuất cho bản đầu |
+|---|---|
+| Phân loại tuổi | Theo tuổi tại ngày khởi hành: người lớn từ 12; trẻ em từ 5 đến dưới 12; em bé dưới 5. |
+| Sức chứa | Mỗi hành khách chiếm một đơn vị sức chứa tour, kể cả em bé; chưa mô hình hóa ghế máy bay/phòng riêng. |
+| Giữ chỗ và cọc | Giữ 15 phút; cọc tối thiểu 30% tổng tiền sau giảm giá, làm tròn lên số đồng; các giá trị cấu hình được. |
+| Phần tiền còn lại | Deadline đề xuất trước khởi hành 24 giờ; đặt sát deadline phải trả đủ và vẫn phải trước mốc đóng đăng ký. |
+| Hủy booking | Phí tính trên tổng booking theo chính sách đã lưu; tiền hoàn tối đa bằng số đã thu trừ phí, không âm và trừ các khoản đã hoàn. |
+| Voucher | Tối đa một mã/booking; giữ lượt khi giữ chỗ, tiêu thụ khi xác nhận, trả lượt khi hết hạn hoặc hủy trước xác nhận. |
+| Thanh toán | Ưu tiên chuyển khoản có đối soát; cổng online triển khai sandbox khi có cấu hình. Khách báo chuyển khoản chưa được coi là SUCCESS. |
+| Báo cáo | Thực thu theo paid_at, thực hoàn theo processed_at; thu ròng trong kỳ bằng thực thu trừ thực hoàn trong kỳ. |
+| Nền tảng | Đề xuất mobile cho khách hàng, web cho nhân viên/quản trị; repo hiện tại mới là React web. |
+
+Mức tuổi, thời hạn, tỷ lệ và chính sách phải được hiển thị trước khi khách xác nhận và lưu bản chụp cùng booking. Giao diện phải lấy trạng thái booking và kết quả thanh toán từ backend.
+
+Các phần dữ liệu cần bổ sung bằng migration gồm hồ sơ yêu cầu hủy, chính sách snapshot, deadline, khóa chống lặp giao dịch, trạng thái lượt voucher và token khôi phục mật khẩu/phiên. Không coi việc sửa tài liệu là đã triển khai xong các phần này trong backend.
